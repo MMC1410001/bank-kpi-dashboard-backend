@@ -1,0 +1,22 @@
+# Keep the build context small and free of secrets/artifacts.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Secrets & local-only
+.env
+CLAUDE.md
+
+# Not needed in the image
+samples/
+README.md
+docker-compose.yml
+.dockerignore
+.git/
+.gitignore
+
+# The raw PDF is copied explicitly in the Dockerfile from assets/; the
+# .gitignore excludes it from git, but it IS needed in the image, so do NOT
+# ignore assets/ here.

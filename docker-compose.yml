@@ -1,0 +1,50 @@
+# acmebank-kpi-backend — LOCAL DEV/TEST compose.
+#
+# Runs the FastAPI API in a container that connects to a SQL Server reachable
+# from the host. The DB target is entirely env-driven (see below), so the same
+# image is promoted unchanged to dev/prod — only the env values change.
+#
+# NOT the production deployment. Prod on the client's app server terminates TLS
+# at a reverse proxy in front of this container and points MSSQL_* at the hosted
+# SQL Server. See the client deployment guide (to be written).
+#
+# Usage:
+#   1. cp .env.example .env   (then set MSSQL_* — see notes below)
+#   2. docker compose up --build
+#   3. API on http://localhost:8000  (docs at /docs)
+
+services:
+  backend:
+    build:
+      context: .
+    image: acmebank-kpi-backend:local
+    ports:
+      - "8000:8000"
+    networks:
+      - acmebank-kpi-net
+    env_file:
+      - .env
+    environment:
+      # LOCAL: reach the SQL Server running on the HOST (your existing
+      # localhost instance with the test data). Overrides MSSQL_HOST from
+      # .env for the container-to-host case. On dev/prod, remove this and set
+      # MSSQL_HOST in .env to the real hosted SQL Server.
+      MSSQL_HOST: ${MSSQL_HOST:-host.docker.internal}
+    extra_hosts:
+      # Makes host.docker.internal resolve on Linux engines too (already works
+      # on Docker Desktop for Windows/Mac, harmless there).
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      # Uses the app's own /health endpoint.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  # Shared network so the frontend nginx can reach this backend as
+  # http://backend:8000. Create it once:  docker network create acmebank-kpi-net
+  acmebank-kpi-net:
+    external: true

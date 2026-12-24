@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Local env (secrets / per-machine config)
+.env
+
+# PDFs are not committed by default, with one deliberate exception below: the
+# incentive-structure document the backend serves. Tracking it keeps deployment
+# to a single `git pull` — it was previously hand-copied per environment, which
+# was missed on the dev server and surfaced only as a 503. Safe because this
+# repo is PRIVATE; revisit if that ever changes.
+*.pdf
+!assets/ipro_Incentive Structure.pdf
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Sample/reference data (not app source)
+samples/
+
+# Project context — kept local for now (decide on committing later)
+CLAUDE.md
+
+# Local dev signing keys for the identity hand-off (app/auth).
+# NEVER commit a private key. Production keys come from a secret store, and the
+# HRMS's public key is supplied by the client per environment.
+devkeys/
+*.pem
+*.key
+
+# PFX/PKCS#12 bundles contain a PRIVATE key. AcmeHR's hand-off certificate
+# arrives in this form; only the extracted public PEM should ever be deployed.
+*.pfx
+*.p12
+*.cer
+*.crt
+*.b64
+
+# Exception: AcmeHR's hand-off VERIFICATION key. Public — it can only check
+# a signature, never produce one — so it is committed deliberately: the backend
+# cannot authenticate anyone without it.
+!app/keys/AcmeHR_public.pem
